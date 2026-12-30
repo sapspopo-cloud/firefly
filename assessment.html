@@ -31,7 +31,7 @@ footer{text-align:center;padding:20px;color:#dbe7f7}
 <div id="quiz"></div>
 <button class="big" id="submitBtn">交卷，看成績</button>
 <div class="card" id="result"><h2>成績單</h2><p id="who"></p><div class="score" id="score"></div><p id="comment"></p>
-<div class="row"><button onclick="window.print()">列印成績單</button><button id="dl">下載成績單</button><button onclick="location.reload()">再做一次</button></div></div>
+<div class="row"><button id="dl">下載成績單（PNG圖）</button><button onclick="location.reload()">再做一次</button></div></div>
 </main><footer>《火金星》金門話唸謠・製作人：薛奕龍</footer>
 <script>
 const V=[
@@ -91,11 +91,67 @@ document.getElementById('submitBtn').onclick=()=>{
   [school.value,klass.value,name.value].filter(Boolean).join('　')||'（未填學校班級姓名）';
  document.getElementById('score').textContent=score+' 分';
  document.getElementById('comment').textContent=`答對 ${right} / ${Q.length} 題。`+
-  (score>=90?'真𠢕！火金星佇天頂共你拍噗仔。':score>=70?'不錯！閣聽一遍唸謠，會閣較𠢕。':'沒關係，轉去玩遊戲、聽影片，閣來挑戰一遍。');
+  (score>=90?'真厲害！火金星佇天頂共你拍噗仔。':score>=70?'不錯！閣聽一遍唸謠，會閣較厲害。':'沒關係，轉去玩遊戲、聽影片，閣來挑戰一遍。');
  const r=document.getElementById('result');r.style.display='block';r.scrollIntoView({behavior:'smooth'});
  document.getElementById('dl').onclick=()=>{
-  const txt=`火金星・線上評量成績單\n${document.getElementById('who').textContent}\n成績：${score} 分（答對 ${right}/${Q.length} 題）\n製作人：薛奕龍\n`;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
-  a.download='火金星-線上評量成績單.txt';a.click();};
+  const who=document.getElementById('who').textContent;
+  const comment=document.getElementById('comment').textContent;
+  const secRight={};Q.forEach((q,qi)=>{if(chosen[qi]===q.ans)secRight[q.sec]=(secRight[q.sec]||0)+1;});
+  const c=document.createElement('canvas');c.width=1240;c.height=1754;const x=c.getContext('2d');
+  const F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  const g=x.createLinearGradient(0,0,0,1754);g.addColorStop(0,'#0d1b3e');g.addColorStop(.55,'#17365d');g.addColorStop(1,'#2a5a4a');
+  x.fillStyle=g;x.fillRect(0,0,1240,1754);
+  // moon + stars
+  x.fillStyle='#ffe9a8';x.beginPath();x.arc(1050,175,72,0,7);x.fill();
+  x.fillStyle='#0d1b3e';x.beginPath();x.arc(1022,155,62,0,7);x.fill();
+  x.fillStyle='rgba(255,255,255,.85)';
+  for(let i=0;i<70;i++){const sx=(i*173)%1240,sy=(i*97)%700+30;x.beginPath();x.arc(sx,sy,i%3+1.5,0,7);x.fill();}
+  // hills + house silhouette
+  x.fillStyle='#123524';x.beginPath();x.ellipse(150,1700,560,300,0,Math.PI,0);x.fill();
+  x.fillStyle='#0e2a1e';x.beginPath();x.ellipse(1120,1720,580,320,0,Math.PI,0);x.fill();
+  x.fillStyle='#081a2e';x.fillRect(80,1420,220,170);
+  x.beginPath();x.moveTo(55,1420);x.lineTo(190,1320);x.lineTo(325,1420);x.closePath();x.fill();
+  x.fillStyle='#ffd166';x.fillRect(120,1470,44,52);x.fillRect(215,1470,44,52);
+  // fireflies
+  for(let i=0;i<46;i++){const fx=(i*211)%1180+30,fy=1180+(i*67)%480;
+   const rg=x.createRadialGradient(fx,fy,0,fx,fy,26);rg.addColorStop(0,'rgba(255,240,150,.95)');rg.addColorStop(1,'rgba(255,240,150,0)');
+   x.fillStyle=rg;x.beginPath();x.arc(fx,fy,26,0,7);x.fill();
+   x.fillStyle='#fff3b0';x.beginPath();x.arc(fx,fy,5,0,7);x.fill();}
+  // double border
+  x.strokeStyle='#ffb703';x.lineWidth=16;x.strokeRect(36,36,1168,1682);
+  x.strokeStyle='rgba(255,233,168,.7)';x.lineWidth=5;x.strokeRect(70,70,1100,1614);
+  x.textAlign='center';
+  x.fillStyle='#ffe9a8';x.font='900 98px '+F;x.fillText('《火金星》',620,252);
+  x.font='800 58px '+F;x.fillStyle='#ffb703';x.fillText('線上評量成績單',620,338);
+  x.font='600 36px '+F;x.fillStyle='#dbe7f7';x.fillText('金門話唸謠・來自夏夜的神秘邀請函',620,400);
+  // white card
+  x.fillStyle='rgba(255,248,231,.97)';
+  x.beginPath();x.roundRect(150,448,940,838,36);x.fill();
+  x.strokeStyle='#d8c9a3';x.lineWidth=4;x.stroke();
+  x.fillStyle='#17365d';x.font='800 46px '+F;
+  const whoLines=who.length>18?[who.slice(0,18),who.slice(18)]:[who];
+  whoLines.forEach((t,i)=>x.fillText(t,620,543+i*58));
+  const cy=whoLines.length>1?772:742;
+  x.fillStyle='#e76f51';x.beginPath();x.arc(620,cy,150,0,7);x.fill();
+  x.strokeStyle='#ffb703';x.lineWidth=10;x.stroke();
+  x.fillStyle='#fff';x.font='900 104px '+F;x.fillText(score+'',620,cy+22);
+  x.font='800 40px '+F;x.fillText('分',620,cy+82);
+  const stars=score>=90?5:score>=75?4:score>=60?3:score>=40?2:1;
+  x.font='76px '+F;x.fillText('⭐'.repeat(stars)+'☆'.repeat(5-stars),620,cy+248);
+  x.fillStyle='#17365d';x.font='800 42px '+F;
+  x.fillText(`答對 ${right} / ${Q.length} 題`,620,cy+322);
+  x.font='700 38px '+F;x.fillStyle='#457b9d';
+  ['一、聽音選圖','二、語詞意思配對','三、唸謠填空'].forEach((s2,i)=>
+    x.fillText(`${s2}　${secRight[s2]||0} / 5`,620,cy+392+i*56));
+  x.fillStyle='#ffe9a8';x.font='700 38px '+F;
+  const words=comment.replace(/^答對[^。]*。/,'');let line='',ly=1362;
+  for(const ch of words){if(x.measureText(line+ch).width>900){x.fillText(line,620,ly);ly+=52;line=ch;}else line+=ch;}
+  if(line)x.fillText(line,620,ly);
+  const d=new Date();x.font='600 32px '+F;x.fillStyle='#dbe7f7';
+  x.fillText(`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`,620,1598);
+  x.font='800 44px '+F;x.fillStyle='#ffe9a8';x.fillText('製作人：薛奕龍',620,1668);
+  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);
+   a.download='火金星-線上評量成績單.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);},'image/png');
+ };
 };
 </script></body></html>
