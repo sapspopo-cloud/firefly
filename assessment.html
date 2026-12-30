@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>火金星｜線上評量</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#10204a;color:#fff8e7}
+header{text-align:center;padding:28px 16px 8px}h1{margin:0;font-size:clamp(34px,8vw,54px);letter-spacing:.1em}.sub{color:#ffe9a8;margin-top:8px;font-size:18px}.prod{margin-top:6px;color:#dbe7f7}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:#fff8e7;color:#17365d;border-radius:20px;padding:20px;margin:18px 0;box-shadow:0 8px 24px #0006}
+h2{margin:0 0 6px}.hint{color:#5b6b82;margin:0 0 14px}
+.q{border-top:2px dashed #d8c9a3;padding:16px 0}.q:first-of-type{border-top:none}
+.qtitle{font-size:20px;font-weight:800;margin-bottom:12px;line-height:1.7}
+.play{background:#ffb703;border:none;border-radius:999px;padding:12px 22px;font-size:18px;font-weight:800;cursor:pointer;color:#17365d}
+.opts{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
+.opt{flex:1 1 150px;max-width:240px;background:#fff;border:4px solid #d8c9a3;border-radius:16px;padding:10px;cursor:pointer;font-size:19px;font-weight:700;color:#17365d;text-align:center}
+.opt img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.opt.sel{border-color:#2a9d8f;background:#e6f6f3}
+.opt.right{border-color:#2a9d8f;background:#d9f2ec}.opt.wrong{border-color:#e63946;background:#fde3e5}
+.feedback{margin-top:10px;font-weight:800;display:none}
+input[type=text]{font-size:18px;padding:10px 14px;border-radius:10px;border:2px solid #d8c9a3;margin:4px 8px 4px 0;width:180px}
+.big{display:block;width:100%;padding:18px;border:none;border-radius:16px;background:#2a9d8f;color:#fff;font-size:24px;font-weight:900;cursor:pointer;margin:20px 0}
+#result{display:none;text-align:center}.score{font-size:64px;font-weight:900;color:#e76f51}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.row button{padding:14px 24px;border:none;border-radius:12px;font-size:18px;font-weight:800;cursor:pointer;background:#17365d;color:#fff}
+footer{text-align:center;padding:20px;color:#dbe7f7}
+@media print{body{background:#fff;color:#000}header,.big,.play,footer{display:none}.card{box-shadow:none;border:1px solid #999}main{max-width:100%}}
+</style></head><body>
+<header><h1>火金星・線上評量</h1><div class="sub">聽老師的聲音，想一想，再選答案</div><div class="prod">製作人：薛奕龍</div></header>
+<main>
+<div class="card"><h2>我的資料</h2><p class="hint">先寫學校、班級佮姓名，成績單會顯示出來。</p>
+<input type="text" id="school" placeholder="學校"><input type="text" id="klass" placeholder="班級"><input type="text" id="name" placeholder="姓名"></div>
+<div id="quiz"></div>
+<button class="big" id="submitBtn">交卷，看成績</button>
+<div class="card" id="result"><h2>成績單</h2><p id="who"></p><div class="score" id="score"></div><p id="comment"></p>
+<div class="row"><button onclick="window.print()">列印成績單</button><button id="dl">下載成績單</button><button onclick="location.reload()">再做一次</button></div></div>
+</main><footer>《火金星》金門話唸謠・製作人：薛奕龍</footer>
+<script>
+const V=[
+{id:8,w:"火金星",p:"hér-kim-tshinn",m:"螢火蟲"},{id:9,w:"食茶",p:"tsiàh tê",m:"喝茶"},
+{id:10,w:"茶燒燒",p:"tê sio-sio",m:"茶熱熱的"},{id:11,w:"配弓蕉",p:"phèr king-tsio",m:"配著香蕉吃"},
+{id:12,w:"䆀䆀",p:"bái-bái",m:"不好看"},{id:13,w:"龍眼",p:"ging-gái",m:"龍眼"},
+{id:14,w:"開花",p:"khui-hue",m:"開花"},{id:15,w:"挽瓠",p:"bán-pû",m:"用手摘下瓠瓜"},
+{id:16,w:"冬瓜",p:"tng-kue",m:"冬瓜"},{id:17,w:"煮湯",p:"tsír thng",m:"煮湯"},
+{id:18,w:"籠床",p:"lâng-sn̂g",m:"蒸籠"},{id:19,w:"炊粿",p:"tsher-kér",m:"蒸粿"},
+{id:20,w:"挵破灶",p:"lòng-phuà tsàu",m:"撞破灶"}];
+const byId=id=>V.find(v=>v.id===id);
+const Q=[];
+// 一、聽音選圖 5題
+[[8,[8,13,16]],[11,[15,11,18]],[13,[13,9,20]],[18,[10,19,18]],[15,[15,12,17]]].forEach(([a,opts],i)=>{
+ Q.push({sec:"一、聽音選圖",title:`第 ${i+1} 題：聽老師唸，選出正確的圖`,audio:`audio/${String(a).padStart(2,'0')}.mp3`,
+ opts:opts.map(id=>({img:`vocab/${String(id).padStart(2,"0")}.jpg`,label:byId(id).w,val:id})),ans:a,
+ explain:`答案是「${byId(a).w}」${byId(a).p}，意思是${byId(a).m}。`});});
+// 二、語詞意思配對 5題
+[[12,[12,14,9]],[10,[17,10,8]],[19,[19,16,13]],[20,[11,20,15]],[14,[18,12,14]]].forEach(([a,opts],i)=>{
+ Q.push({sec:"二、語詞意思配對",title:`第 ${i+6} 題：「${byId(a).w}」${byId(a).p} 是什麼意思？`,audio:`audio/${String(a).padStart(2,'0')}.mp3`,
+ opts:opts.map(id=>({label:byId(id).m,val:id})),ans:a,explain:`「${byId(a).w}」就是${byId(a).m}。`});});
+// 三、唸謠填空 5題
+[["火金星，來＿＿。",["食茶","煮湯","開花"],0,"01"],
+ ["茶燒燒，配＿＿。",["龍眼","弓蕉","冬瓜"],1,"02"],
+ ["弓蕉䆀䆀，配＿＿。",["籠床","茶","龍眼"],2,"03"],
+ ["冬瓜好煮湯，挽瓠換＿＿。",["籠床","弓蕉","灶"],0,"05"],
+ ["籠床欲炊粿，炊無夠，火金星，＿＿。",["開花","挵破灶","食茶"],1,"06"]].forEach(([t,opts,ans,au],i)=>{
+ Q.push({sec:"三、唸謠填空",title:`第 ${i+11} 題：${t}`,audio:`audio/${au}.mp3`,
+ opts:opts.map((o,j)=>({label:o,val:j})),ans,explain:`正確的句子聽老師唸一遍就知影。`});});
+
+const quiz=document.getElementById('quiz');let curSec='',card=null;const chosen=new Array(Q.length).fill(null);
+Q.forEach((q,qi)=>{
+ if(q.sec!==curSec){curSec=q.sec;card=document.createElement('div');card.className='card';
+  card.innerHTML=`<h2>${curSec}</h2><p class="hint">按喇叭聽老師的聲音，再點答案。</p>`;quiz.appendChild(card);}
+ const d=document.createElement('div');d.className='q';
+ d.innerHTML=`<div class="qtitle">${q.title}</div><button class="play" type="button">🔊 聽老師唸</button><div class="opts"></div><div class="feedback"></div>`;
+ const audio=new Audio(q.audio);
+ d.querySelector('.play').onclick=()=>{audio.currentTime=0;audio.play();};
+ const box=d.querySelector('.opts');
+ q.opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.dataset.val=o.val;
+  b.innerHTML=(o.img?`<img src="${o.img}" alt="">`:'')+`<div>${o.label}</div>`;
+  b.onclick=()=>{chosen[qi]=o.val;box.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));};
+  box.appendChild(b);});
+ card.appendChild(d);q.el=d;});
+
+document.getElementById('submitBtn').onclick=()=>{
+ const un=chosen.filter(c=>c===null).length;
+ if(un>0&&!confirm(`還有 ${un} 題沒作答，確定要交卷嗎？`))return;
+ let right=0;
+ Q.forEach((q,qi)=>{const ok=chosen[qi]===q.ans;if(ok)right++;
+  q.el.querySelectorAll('.opt').forEach(b=>{const v=isNaN(+b.dataset.val)?b.dataset.val:+b.dataset.val;
+   if(v===q.ans)b.classList.add('right');else if(v===chosen[qi])b.classList.add('wrong');});
+  const f=q.el.querySelector('.feedback');f.style.display='block';
+  f.textContent=(ok?'✔ 答對了！':'✘ 再想想。')+q.explain;f.style.color=ok?'#2a9d8f':'#e63946';});
+ const score=Math.round(right/Q.length*100);
+ document.getElementById('who').textContent=
+  [school.value,klass.value,name.value].filter(Boolean).join('　')||'（未填學校班級姓名）';
+ document.getElementById('score').textContent=score+' 分';
+ document.getElementById('comment').textContent=`答對 ${right} / ${Q.length} 題。`+
+  (score>=90?'真𠢕！火金星佇天頂共你拍噗仔。':score>=70?'不錯！閣聽一遍唸謠，會閣較𠢕。':'沒關係，轉去玩遊戲、聽影片，閣來挑戰一遍。');
+ const r=document.getElementById('result');r.style.display='block';r.scrollIntoView({behavior:'smooth'});
+ document.getElementById('dl').onclick=()=>{
+  const txt=`火金星・線上評量成績單\n${document.getElementById('who').textContent}\n成績：${score} 分（答對 ${right}/${Q.length} 題）\n製作人：薛奕龍\n`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+  a.download='火金星-線上評量成績單.txt';a.click();};
+};
+</script></body></html>
