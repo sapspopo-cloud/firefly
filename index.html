@@ -44,6 +44,34 @@ footer{margin-top:44px;font-size:15px;color:#dbe7f7;line-height:1.8}
 <a href="animation.mp4" target="_blank" rel="noopener">⑥ 看動畫<small>阿嬤佮小朋友・火金星動畫</small></a>
 </nav>
 <footer>想起細漢時，火金星，佇阮第門口飛啊飛，<br>我佮阿媽啉茶，茶燒燒，心嘛燒燒。</footer>
+<div data-visitor-counter="firefly" style="font-size:14px;color:#cfe0f5;text-align:center;margin-top:18px;opacity:.9">瀏覽人數：<span data-visitor-count>…</span></div>
+<script>
+(function(){
+  var el=document.querySelector('[data-visitor-counter="firefly"] [data-visitor-count]');
+  if(!el)return;
+  var counted=false;
+  try{counted=sessionStorage.getItem('vc-firefly')==='1';}catch(e){}
+  var mode=counted?'get':'hit';
+  function show(v){el.textContent=Number(v).toLocaleString('zh-TW');try{sessionStorage.setItem('vc-firefly','1');}catch(e){}}
+  function fail(){var box=el.closest('[data-visitor-counter]');if(box)box.style.display='none';}
+  function getJson(url){
+    var ctrl=('AbortController' in window)?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},6000):null;
+    return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+      if(timer)clearTimeout(timer);
+      if(!r.ok)throw new Error(r.status);
+      return r.json();
+    });
+  }
+  getJson('https://abacus.jasoncameron.dev/'+mode+'/sapspopo-cloud.github.io/firefly')
+    .then(function(d){if(d&&d.value!=null)show(d.value);else throw new Error('no value');})
+    .catch(function(){
+      getJson('https://countapi.mileshilliard.com/api/v1/'+mode+'/sapspopo-cloud-firefly')
+        .then(function(d){if(d&&d.value!=null)show(d.value);else fail();})
+        .catch(fail);
+    });
+})();
+</script>
 </main>
 </body>
 </html>
